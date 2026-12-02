@@ -4,6 +4,7 @@ import {BosBucketClient} from './bucket.js';
 import type {ListObjectOptions} from './bucket.js';
 import type {
     CopyObjectOptions,
+    GetObjectOptions,
     JsonObjectBody,
     ObjectBody,
     PutObjectOptions,
@@ -17,6 +18,7 @@ export type {
     CopyObjectOptions,
     CopyObjectResponse,
     CopyObjectTaggingDirective,
+    GetObjectOptions,
     JsonObjectBody,
     ObjectBody,
     PutObjectOptions,
@@ -73,8 +75,8 @@ export class BosClient {
     /**
      * @see https://cloud.baidu.com/doc/BOS/s/xkc5pcmcj
      */
-    async getObjectAsStream(bucketName: string, key: string) {
-        return this.withObject(bucketName, key).getAsStream();
+    async getObjectAsStream(bucketName: string, key: string, options?: GetObjectOptions) {
+        return this.withObject(bucketName, key).getAsStream(options);
     }
 
     /**

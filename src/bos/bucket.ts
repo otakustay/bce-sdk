@@ -2,6 +2,7 @@ import type {Http} from '../shared/index.js';
 import {BosObjectClient} from './object.js';
 import type {
     CopyObjectOptions,
+    GetObjectOptions,
     JsonObjectBody,
     ObjectBody,
     PutObjectOptions,
@@ -88,8 +89,11 @@ export class BosBucketClient {
         return this.withObject(key).getAsBlob();
     }
 
-    async getObjectAsStream(key: string) {
-        return this.withObject(key).getAsStream();
+    /**
+     * @see https://cloud.baidu.com/doc/BOS/s/xkc5pcmcj
+     */
+    async getObjectAsStream(key: string, options?: GetObjectOptions) {
+        return this.withObject(key).getAsStream(options);
     }
 
     async putObject(key: string, body: ObjectBody, options?: PutObjectOptions) {
