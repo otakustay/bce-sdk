@@ -32,6 +32,7 @@ export interface RequestOptions {
     params?: URLSearchParams | SearchParamsDict | undefined;
     headers?: HeaderDict;
     body?: BodyInit | Record<string, any> | undefined;
+    signal?: AbortSignal | undefined;
 }
 
 export interface ClientResponse<T> {
@@ -126,11 +127,15 @@ export class Http {
         return {headers, body: await response.blob()};
     }
 
-    async stream(method: string, url: string, options?: RequestOptions): Promise<ClientResponse<ResponseStream>> {
+    async stream(
+        method: string,
+        url: string,
+        options?: RequestOptions
+    ): Promise<ClientResponse<ResponseStream> & {status: number}> {
         const {headers, response} = await this.request(method, url, options);
 
         if (response.body) {
-            return {headers, body: response.body};
+            return {headers, body: response.body, status: response.status};
         }
 
         throw new Error(`No stream body in response of ${method} ${url}`);
@@ -156,6 +161,7 @@ export class Http {
             headers,
             body: isPlainObject(options?.body) ? JSON.stringify(options?.body) : (options?.body ?? null),
             duplex: 'half',
+            signal: options?.signal ?? null,
         };
 
         const response = await fetch(

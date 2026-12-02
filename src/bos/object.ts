@@ -9,6 +9,11 @@ export type CopyObjectMetadataDirective = 'copy' | 'replace' | 'update';
 
 export type CopyObjectTaggingDirective = 'Copy' | 'Replace';
 
+export interface GetObjectOptions {
+    headers?: Record<string, string>;
+    signal?: AbortSignal | undefined;
+}
+
 export interface PutObjectOptions {
     headers?: Record<string, string>;
 }
@@ -79,8 +84,11 @@ export class BosObjectClient {
         return response;
     }
 
-    async getAsStream() {
-        const response = await this.http.stream('GET', this.objectUrl);
+    /**
+     * @see https://cloud.baidu.com/doc/BOS/s/xkc5pcmcj
+     */
+    async getAsStream(options?: GetObjectOptions) {
+        const response = await this.http.stream('GET', this.objectUrl, options);
         return response;
     }
 

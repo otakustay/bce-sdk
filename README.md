@@ -39,6 +39,23 @@ console.log(response.body.contents);
 
 具体请参考各个客户端类的类型，基本就能知道怎么用了。
 
+### 按字节范围读取 BOS 对象
+
+`getObjectAsStream` 可以通过 `headers` 传入 `Range`，通过 `signal` 取消请求或正在读取的响应流：
+
+```typescript
+const controller = new AbortController();
+const response = await client.getObjectAsStream(
+    'some-bucket-name',
+    'video.mp4',
+    {headers: {Range: 'bytes=0-1023'}, signal: controller.signal}
+);
+console.log(response.status, response.headers['content-range']);
+const reader = response.body.getReader();
+```
+
+`response.body` 是 Web Stream。调用 `controller.abort()` 可中止读取。`response.status` 保留服务端状态码，可区分部分内容的 `206` 和完整内容的 `200`；不可满足的范围仍以 `RequestError` 抛出 `416`。`withBucket(...).getObjectAsStream` 和 `withObject(...).getAsStream` 接受相同的选项。
+
 ## 当前支持API
 
 | 模块                   | 类名                   | 方法                        | 官方文档                                    |
